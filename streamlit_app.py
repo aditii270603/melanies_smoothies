@@ -13,38 +13,8 @@ st.write(
 name_on_order = st.text_input('Name on Smoothie:')
 st.write('The name on your Smoothie will be:', name_on_order)
 
-from cryptography.hazmat.primitives import serialization
-import snowflake.connector
-from snowflake.snowpark import Session
-
-snowflake_secrets = st.secrets["connections"]["snowflake"]
-
-private_key = snowflake_secrets["private_key"]
-
-private_key_obj = serialization.load_pem_private_key(
-    private_key.encode("utf-8"),
-    password=None
-)
-
-private_key_der = private_key_obj.private_bytes(
-    encoding=serialization.Encoding.DER,
-    format=serialization.PrivateFormat.PKCS8,
-    encryption_algorithm=serialization.NoEncryption()
-)
-
-conn = snowflake.connector.connect(
-    account=snowflake_secrets["account"],
-    user=snowflake_secrets["user"],
-    private_key=private_key_der,
-    role=snowflake_secrets["role"],
-    warehouse=snowflake_secrets["warehouse"],
-    database=snowflake_secrets["database"],
-    schema=snowflake_secrets["schema"]
-)
-
-session = Session.builder.configs({"connection": conn}).create()
-
-session = Session.builder.configs({"connection": conn}).create()
+cnx = st.connection("snowflake")
+session = cnx.session()
 
 my_dataframe = session.table("smoothies.public.fruit_options").select(col('FRUIT_NAME'))
 # st.dataframe(data=my_dataframe, use_container_width=True)
@@ -68,5 +38,3 @@ if ingredients_list:
     if time_to_insert:
         session.sql(my_insert_stmt).collect()
         st.success('Your Smoothie is ordered!', icon="✅")
-
-
