@@ -15,8 +15,11 @@ st.write('The name on your Smoothie will be:', name_on_order)
 
 from cryptography.hazmat.primitives import serialization
 import snowflake.connector
+from snowflake.snowpark import Session
 
-private_key = st.secrets["connections"]["snowflake"]["private_key"]
+snowflake_secrets = st.secrets["connections"]["snowflake"]
+
+private_key = snowflake_secrets["private_key"]
 
 private_key_obj = serialization.load_pem_private_key(
     private_key.encode("utf-8"),
@@ -30,16 +33,16 @@ private_key_der = private_key_obj.private_bytes(
 )
 
 conn = snowflake.connector.connect(
-    account=st.secrets["connections"]["snowflake"]["account"],
-    user=st.secrets["connections"]["snowflake"]["user"],
+    account=snowflake_secrets["account"],
+    user=snowflake_secrets["user"],
     private_key=private_key_der,
-    role=st.secrets["connections"]["snowflake"]["role"],
-    warehouse=st.secrets["connections"]["snowflake"]["warehouse"],
-    database=st.secrets["connections"]["snowflake"]["database"],
-    schema=st.secrets["connections"]["snowflake"]["schema"]
+    role=snowflake_secrets["role"],
+    warehouse=snowflake_secrets["warehouse"],
+    database=snowflake_secrets["database"],
+    schema=snowflake_secrets["schema"]
 )
 
-from snowflake.snowpark import Session
+session = Session.builder.configs({"connection": conn}).create()
 
 session = Session.builder.configs({"connection": conn}).create()
 
